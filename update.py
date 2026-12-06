@@ -10,6 +10,7 @@ import json, sys, urllib.request, datetime, zoneinfo, pathlib
 API = "https://liveheats.com/api/graphql"
 EVENTS = [("ocean", "591068", "Oceano"), ("pool", "591069", "Piscina")]
 NATION = "ITA"
+RIVALS = ["GER", "ESP", "FRA"]
 PTS = [20, 18, 16, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2, 1]
 TZ = zoneinfo.ZoneInfo("Africa/Johannesburg")
 QUERY = """query($id: ID!) { event(id: $id) { name eventDivisions { division { name }
@@ -95,12 +96,11 @@ def points_of(d):
     return pts, med, True
 
 
-def italians(d):
+def italians(d, nation=NATION):
     hs = sorted_heats(d)
-    keys = list(dict.fromkeys(key(c) for h in hs for c in (h["competitors"] or []) if nat(c) == NATION))
+    keys = list(dict.fromkeys(key(c) for h in hs for c in (h["competitors"] or []) if nat(c) == nation))
     if not keys:
         return None
-    pts, _, _ = points_of(d)
     out = []
     for k in keys:
         steps, last_rp = [], -1
@@ -156,7 +156,7 @@ def today_of(ev, today):
 def main():
     now = datetime.datetime.now(TZ)
     data = {"updated": now.strftime("%d/%m/%Y %H:%M"), "events": {}, "today": [],
-            "standings": {"pool": {}, "poolSerc": {}, "ocean": {}, "medals": {}, "oceanDone": 0}}
+            "standings": {"pool": {}, "poolSerc": {}, "ocean": {}, "medals": {}, "oceanDone": 0}, "rivals": {}}
     st = data["standings"]
     for k, eid, label in EVENTS:
         ev = gql(eid)
@@ -176,6 +176,8 @@ def main():
                 st["oceanDone"] += 1
         if k == "ocean":
             data["today"] = today_of(ev, now.date())
+            for r in RIVALS:
+                data["rivals"][r] = [x for x in (italians(d, r) for d in ev["eventDivisions"]) if x]
     path = pathlib.Path(__file__).with_name("data.json")
     old = json.loads(path.read_text()) if path.exists() else {}
     if {a: b for a, b in old.items() if a != "updated"} == {a: b for a, b in data.items() if a != "updated"}:
