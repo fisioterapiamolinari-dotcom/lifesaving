@@ -1,380 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Italia · European Youth Championships 2026</title>
+<title>Azzurri LWC 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --sea:#0B4F5A;
-    --surf:#127D8E;
-    --sand:#E4D5B7;
-    --foam:#EDF2F1;
-    --card:#FFFFFF;
-    --green:#2E7D4F;
-    --red:#C0392B;
-    --ink:#12262B;
-    --muted:#5F767C;
-    --line:#D7E0DF;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{
-    background:var(--foam);
-    color:var(--ink);
-    font-family:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    font-size:16px;
-    line-height:1.45;
-    -webkit-text-size-adjust:100%;
-  }
-  .wrap{max-width:760px;margin:0 auto;padding:0 14px 64px}
-
-  header.top{background:var(--sea);color:#fff;padding:18px 0 14px;margin-bottom:18px}
-  header.top .wrap{padding-bottom:0}
-  .kicker{font-family:"Barlow Condensed",sans-serif;letter-spacing:.04em;font-size:15px;color:var(--sand);margin:0}
-  h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,8vw,44px);line-height:1;margin:2px 0 6px}
-  .sub{margin:0;color:#B8D3D6;font-size:14px}
-
-  .controls{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-  .chip{font-family:"Barlow Condensed",sans-serif;font-size:16px;background:transparent;color:#CDE3E5;border:1px solid #3B7480;border-radius:999px;padding:5px 13px;cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--sea);font-weight:600}
-  .chip:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
-
-  .day-head{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:19px;color:var(--sea);margin:26px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--sand)}
-  .day-head:first-of-type{margin-top:4px}
-  .period-head{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:var(--muted);letter-spacing:.03em;margin:12px 0 6px;text-transform:uppercase}
-
-  .ev-card{background:var(--card);border-radius:4px;margin-bottom:10px;border:1px solid var(--line);overflow:hidden}
-  .ev-head{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
-  .time-box{flex:0 0 84px}
-  .time-box input{width:100%;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:600;color:var(--sea);background:var(--foam);border:1px solid var(--line);border-radius:3px;padding:4px 6px;text-align:center}
-  .time-box input::placeholder{color:#9BAFB3}
-  .time-box .tl{display:block;font-size:12px;color:var(--muted);text-align:center;margin-top:3px}
-  .ev-title{flex:1;min-width:0}
-  .ev-title h2{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:22px;margin:0;line-height:1.15;color:var(--sea)}
-  .meta{font-size:13px;color:var(--muted);margin:2px 0 0}
-  .badge{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-size:14px;padding:1px 8px;border-radius:3px;margin-right:6px}
-  .b-f{background:#F3E2E5;color:#8E2D45}
-  .b-m{background:#DDEBF1;color:#17566B}
-  .b-x{background:#E6E7DB;color:#5B6238}
-  .b-rel{background:var(--sand);color:#6B5426}
-  .b-tbd{background:#F3D9D2;color:#9C4A2E}
-
-  ul.ath{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
-  ul.ath li{display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-bottom:1px solid #F0F4F3}
-  ul.ath li:last-child{border-bottom:0}
-  .row-top{display:flex;align-items:center;gap:10px}
-  .bib{flex:0 0 34px;height:34px;border-radius:50%;background:var(--surf);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center}
-  .bib.none{background:#B6C6C8}
-  .nm{flex:1;min-width:0}
-  .nm b{font-weight:600;font-size:16px}
-  .nm span{display:block;font-size:13px;color:var(--muted)}
-  .pending{padding:12px 14px;font-size:14px;color:var(--muted);font-style:italic;border-top:1px dashed var(--line)}
-
-  input[type=number]{-moz-appearance:textfield}
-  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-
-  .pos-badge{
-    flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:none;
-    background:var(--sand);color:var(--sea);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;
-    text-align:center;padding:0;
-  }
-  .pos-badge.empty{background:#E4E9E8;color:#9BAFB3}
-  .pos-badge::placeholder{color:#9BAFB3}
-
-  .time-line{padding-left:44px}
-  .time-field{display:inline-flex;align-items:center;gap:4px}
-  .time-field input{
-    width:38px;text-align:center;font-size:14px;font-family:"Barlow Condensed",sans-serif;font-weight:600;
-    color:var(--sea);background:var(--foam);border:1px solid var(--line);border-radius:3px;padding:3px 2px;
-  }
-  .time-field .sep{color:var(--muted);font-weight:600}
-  .add-time{background:none;border:none;color:var(--muted);font-family:"Barlow Condensed",sans-serif;font-size:13px;text-decoration:underline;text-decoration-style:dotted;padding:0;cursor:pointer}
-
-  .foot{font-size:13px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
-  .foot button{font-family:"Barlow Condensed",sans-serif;font-size:15px;background:#fff;border:1px solid var(--line);color:var(--red);border-radius:3px;padding:5px 12px;cursor:pointer;margin-top:8px}
+/* VOICE: bollettino di gara a bordo vasca, asciutto e veloce da leggere
+   IDEA: il cartellino dei risultati appeso in zona chiamata, uno per gara
+   PICTURE: la lista stessa dei cartellini, con il percorso turno per turno
+   COLOUR and TYPE: azzurro Italia pieno, bianco, oro/argento/bronzo come unici accenti; Barlow Condensed + Inter
+   LAYOUT: testata azzurra con stato e tasto, schede Oceano/Piscina, filtri, cartellini in una colonna */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1420);--card:light-dark(#fff,#132133);--ink:light-dark(#0d1b2a,#e8eef6);--mute:light-dark(#5a6b7f,#93a4b8);--line:light-dark(#dde5ee,#22344a);--az:#0a5fb4;--az2:light-dark(#e6f0fb,#11304f);--gold:#c9a227;--silv:#8f9aa6;--brz:#b0703a;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-
+</head>
+<body>
+<style>
+.top{background:var(--az);color:#fff;padding:18px max(5vw,16px) 16px}
+.top h1{font-size:clamp(32px,8vw,46px);text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.9;font-size:14px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.upd{flex:1 1 180px;font-size:14px}
+.upd b{display:block;font-size:18px}
+.rb{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--az);font-weight:600}
+.rb.spin span{display:inline-block;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{margin:10px 0 0;font-size:13px;opacity:.85}
+</style>
 <header class="top">
-  <div class="wrap">
-    <p class="kicker">European Youth Championships 2026 · Sabato–Domenica</p>
-    <h1>Squadra Italia</h1>
-    <p class="sub">Ordine di gara, ordine d'arrivo e tempi</p>
-    <div class="controls" id="filters">
-      <button class="chip" data-f="all" aria-pressed="true">Tutte</button>
-      <button class="chip" data-f="Sabato" aria-pressed="false">Sabato</button>
-      <button class="chip" data-f="Domenica" aria-pressed="false">Domenica</button>
-      <button class="chip" data-f="F" aria-pressed="false">Ragazze</button>
-      <button class="chip" data-f="M" aria-pressed="false">Ragazzi</button>
-      <button class="chip" data-f="ath" aria-pressed="false">Per atleta</button>
-    </div>
+  <h1>Azzurri a Port Elizabeth</h1>
+  <p>Mondiali di salvamento LWC 2026 · Nazionale Open</p>
+  <div class="bar">
+    <div class="upd"><span id="atl">Dati Liveheats delle</span><b id="at">–</b></div>
+    <button class="rb" id="reload" type="button"><span>↻</span> Aggiorna</button>
   </div>
+  <p class="hint" id="hint">I dati arrivano da Liveheats ogni 5 minuti circa, dalle 7 alle 20.</p>
 </header>
-
-<div class="wrap">
-  <div id="list"></div>
-  <div class="foot">
-    <p>Le gare senza atleti indicati sono segnaposto: mandami i nomi quando li hai e le completo.</p>
-    <p>Il cerchio a destra del nome è la posizione di arrivo: toccalo per scriverla o modificarla. Sotto al nome puoi aggiungere il tempo solo quando serve, con "+ tempo".</p>
-    <button id="reset">Cancella tutto</button>
-  </div>
-</div>
-
+<style>
+.tabs{display:flex;gap:6px;padding:12px max(5vw,16px) 0;position:sticky;top:0;background:var(--bg);z-index:2}
+.tab{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:600}
+.tab[aria-selected=true]{background:var(--az);border-color:var(--az);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px max(5vw,16px) 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum .big{font-size:30px;display:block;color:var(--az)}
+:root[data-theme=dark] .sum .big{color:#7fb6ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sum .big{color:#7fb6ee}}
+.sum small{color:var(--mute);font-size:13px}
+.filt{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px) 4px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.chip[aria-pressed=true]{background:var(--az2);border-color:var(--az);color:var(--ink);font-weight:600}
+</style>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-ocean" aria-selected="true" type="button">Oceano</button>
+  <button class="tab" role="tab" id="t-pool" aria-selected="false" type="button">Piscina</button>
+</nav>
+<section class="sum" id="sum"></section>
+<div class="filt" id="filt"></div>
+<style>
+main{padding:8px max(5vw,16px) 40px;display:grid;gap:10px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px}
+.card h2{font-size:22px;margin-bottom:6px}
+.ent{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.ent:first-of-type{border-top:0}
+.who{flex:1}
+.who b{font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:2px}
+.steps .now{color:var(--az);font-weight:600}
+:root[data-theme=dark] .steps .now{color:#7fb6ee}
+.tag{flex:none;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--az2);white-space:nowrap}
+.tag.out{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.tag.dq{color:var(--red);border:1px solid currentColor;background:transparent}
+.med{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px "Barlow Condensed",sans-serif;color:#fff}
+.m1{background:var(--gold)}.m2{background:var(--silv)}.m3{background:var(--brz)}
+.pts{font-size:13px;color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute);padding:20px 4px}
+footer{padding:0 max(5vw,16px) 32px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+</style>
+<main id="list"></main>
+<footer>Fonte: <a href="https://liveheats.com/ils">Liveheats – LWC 2026</a>. Punti con la tabella ILS (1° 20 … 16° 1; pari merito divisi; DSQ/DNF in finale A 8, in finale B 1). Il totale non conta il SERC, come la classifica ufficiale della piscina.</footer>
 <script>
-const PROGRAM = [
-  // SABATO MATTINA
-  {id:"s1", day:"Sabato", period:"Mattina", phase:"Sprint · Batterie", cat:"F", rel:false, a:[
-    {nm:"Violante Gera", b:51, sub:"Batteria 1"},
-    {nm:"Gaja Montin", b:53, sub:"Batteria 2"}]},
-  {id:"s2", day:"Sabato", period:"Mattina", phase:"Sprint · Batterie", cat:"M", rel:false, a:[
-    {nm:"Valerio Ierardi", b:57, sub:"Batteria 1"},
-    {nm:"Luigi Guarriello", b:61, sub:"Batteria 2"}]},
-  {id:"s5", day:"Sabato", period:"Mattina", phase:"Sprint · Finale", cat:"F", rel:false, a:[
-    {nm:"Violante Gera", b:51},
-    {nm:"Gaja Montin", b:53}]},
-  {id:"s6", day:"Sabato", period:"Mattina", phase:"Sprint · Finale", cat:"M", rel:false, a:[
-    {nm:"Valerio Ierardi", b:57},
-    {nm:"Luigi Guarriello", b:61}]},
-  {id:"s7", day:"Sabato", period:"Mattina", phase:"Sprint Relay", cat:"F", rel:true, a:[
-    {nm:"Violante Gera", b:51, sub:"1ª frazione"},
-    {nm:"Cristina Floris", b:50, sub:"2ª frazione"},
-    {nm:"Irene Fulgori", b:55, sub:"3ª frazione"},
-    {nm:"Gaja Montin", b:53, sub:"4ª frazione"}]},
-  {id:"s8", day:"Sabato", period:"Mattina", phase:"Sprint Relay", cat:"M", rel:true, a:[
-    {nm:"Luigi Guarriello", b:61, sub:"1ª frazione"},
-    {nm:"David Astefani", b:59, sub:"2ª frazione"},
-    {nm:"Alessio Petracca", b:60, sub:"3ª frazione"},
-    {nm:"Valerio Ierardi", b:57, sub:"4ª frazione"}]},
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GEN = {Women:'Donne', Men:'Uomini', Mixed:'Misti'};
+const EV = {'Surf Race':'Surf race','Board Race':'Board race','Surf Ski Race':'Surf ski','Beach Flags':'Beach flags','Beach Sprint':'Beach sprint','Board Rescue':'Board rescue','Rescue Tube Rescue':'Rescue tube rescue','Beach Relay':'Staffetta beach','Oceanwoman Relay':'Staffetta Oceanwoman','Oceanman Relay':'Staffetta Oceanman','Ocean Lifesaver Relay':'Staffetta Ocean Lifesaver','200m Obstacle Swim':'200m ostacoli','50m Manikin Carry':'50m trasporto manichino','100m Rescue Medley':'100m percorso misto','100m Manikin Carry with Fins':'100m manichino con pinne','100m Manikin Tow with Fins':'100m manichino pinne e torpedo','200m Super Lifesaver':'200m Super Lifesaver','Line Throw':'Lancio della corda','4x50m Medley Relay':'Staffetta 4x50m mista','4x50m Lifesaver Relay':'Staffetta 4x50m lifesaver','4x25m Manikin Relay':'Staffetta 4x25m manichino','4x50m Obstacle Relay':'Staffetta 4x50m ostacoli'};
+const RD = {'Heat':'Batteria','Quarterfinal':'Quarti','Semifinal':'Semi','B Final':'Finale B','Final':'Finale A','Round 1':'Turno 1'};
+const trDiv = d => { if (d === 'SERC') return 'SERC'; const [g, ...r] = d.split(' '); const ev = r.join(' '); return (GEN[g] || g) + ' · ' + (EV[ev] || ev); };
+const trRd = r => r.startsWith('Round robin') ? 'Round robin' : (RD[r] || r);
+const fmtT = t => t == null || t === 0 ? '' : String(t).replace('.', ',');
+let DATA = null, view = 'ocean', filt = 'tutte';
+try { view = localStorage.getItem('az-view') || 'ocean'; } catch (e) {}
+const $ = id => document.getElementById(id);
+const sum = $('sum'), list = $('list');
 
-  // SABATO POMERIGGIO
-  {id:"s11", day:"Sabato", period:"Pomeriggio", phase:"Tube Rescue · Finale", cat:"F", rel:true, a:[
-    {nm:"Giulia De Monte", b:52, sub:"1ª frazione"},
-    {nm:"Irene Fulgori", b:55, sub:"2ª frazione"},
-    {nm:"Violante Gera", b:51, sub:"3ª frazione"},
-    {nm:"Gaja Montin", b:53, sub:"4ª frazione"}]},
-  {id:"s12", day:"Sabato", period:"Pomeriggio", phase:"Tube Rescue · Finale", cat:"M", rel:true, a:[
-    {nm:"David Astefani", b:59, sub:"1ª frazione"},
-    {nm:"Alessio Petracca", b:60, sub:"2ª frazione"},
-    {nm:"Valerio Ierardi", b:57, sub:"3ª frazione"},
-    {nm:"Luigi Guarriello", b:61, sub:"4ª frazione"}]},
-  {id:"s13", day:"Sabato", period:"Pomeriggio", phase:"Board · Finale", cat:"F", rel:false, a:[
-    {nm:"Cristina Floris", b:50},
-    {nm:"Glenda Gheltrito", b:54}]},
-  {id:"s14", day:"Sabato", period:"Pomeriggio", phase:"Board · Finale", cat:"M", rel:false, a:[
-    {nm:"David Astefani", b:59},
-    {nm:"Matteo Pizzorno", b:56}]},
-  {id:"s15", day:"Sabato", period:"Pomeriggio", phase:"Swim · Finale", cat:"F", rel:false, a:[
-    {nm:"Giulia De Monte", b:52},
-    {nm:"Cristina Floris", b:50}]},
-  {id:"s16", day:"Sabato", period:"Pomeriggio", phase:"Swim · Finale", cat:"M", rel:false, a:[
-    {nm:"Alessio Petracca", b:60},
-    {nm:"Matteo Pizzorno", b:56}]},
-  {id:"s17", day:"Sabato", period:"Pomeriggio", phase:"Mixed Ocean Relay", cat:"X", rel:true, a:[
-    {nm:"Cristina Floris", b:50, sub:"1ª frazione"},
-    {nm:"Violante Gera", b:51, sub:"2ª frazione"},
-    {nm:"Leonardo Candela", b:58, sub:"3ª frazione"},
-    {nm:"Alessio Petracca", b:60, sub:"4ª frazione"}]},
+const stateOf = e => e.medal ? 'med' : e.status === 'finale' ? (e.mod ? 'dq' : 'fin') : e.status === 'eliminato' ? 'out' : 'live';
+const pending = e => { const l = e.steps.at(-1); return e.status === 'in gara' && /Final/.test(l.r) && !l.done; };
 
-  // DOMENICA MATTINA
-  {id:"d1", day:"Domenica", period:"Mattina", phase:"Beach Flags · Finale", cat:"F", rel:false, a:[]},
-  {id:"d2", day:"Domenica", period:"Mattina", phase:"Beach Flags · Finale", cat:"M", rel:false, a:[]},
+function render() {
+  $('t-ocean').setAttribute('aria-selected', view === 'ocean');
+  $('t-pool').setAttribute('aria-selected', view === 'pool');
+  if (!DATA) { list.innerHTML = '<p class="empty">Dati non ancora disponibili: tocca Aggiorna tra qualche minuto.</p>'; return; }
+  $('at').textContent = DATA.updated;
+  const ev = DATA.events[view];
+  const all = ev.divs.flatMap(d => d.e.map(e => ({...e, s: stateOf(e), serc: d.d === 'SERC'})));
+  const pts = all.filter(e => !e.serc).reduce((a, e) => a + e.pts, 0);
+  sum.innerHTML = `<div><span class="big">${all.filter(e => e.medal).length}</span><small>medaglie</small></div>`
+    + `<div><span class="big">${String(pts).replace('.', ',')}</span><small>punti ILS</small></div>`
+    + `<div><span class="big">${all.filter(pending).length}</span><small>finali da correre</small></div>`;
+  const F = {tutte: () => true, medaglie: e => e.s === 'med', 'in gara': e => e.s === 'live', finali: e => e.s === 'med' || e.s === 'fin' || e.s === 'dq' || pending(e), eliminati: e => e.s === 'out'};
+  if (!F[filt]) filt = 'tutte';
+  $('filt').innerHTML = Object.keys(F).map(k => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${k === filt}">${esc(k[0].toUpperCase() + k.slice(1))}</button>`).join('');
+  const cards = ev.divs.map(d => {
+    const es = d.e.map(e => ({...e, s: stateOf(e)})).filter(F[filt]);
+    if (!es.length) return '';
+    return `<article class="card"><h2>${esc(trDiv(d.d))}</h2>${es.map(e => {
+      const steps = e.steps.map((s, i) => {
+        const lab = trRd(s.r) + (/Final/.test(s.r) ? '' : ' ' + s.h);
+        const txt = s.done ? `${lab}: ${s.p ?? '–'}°${fmtT(s.t) && s.t !== s.p ? ' · ' + fmtT(s.t) : ''}${s.at ? ' (' + s.at + ')' : ''}` : `${lab}: da correre`;
+        return `<span class="${!s.done && i === e.steps.length - 1 ? 'now' : ''}">${esc(txt)}</span>`;
+      }).join('');
+      const tag = e.s === 'med' ? `<span class="med m${e.medal}">${e.medal}°</span>`
+        : e.s === 'fin' ? `<span class="tag">${esc(e.place)}°</span>`
+        : e.s === 'dq' ? `<span class="tag dq">${esc(e.mod)}</span>`
+        : e.s === 'out' ? `<span class="tag ${e.mod ? 'dq' : 'out'}">${esc(e.mod || 'eliminato')}</span>`
+        : `<span class="tag">${esc(pending(e) ? trRd(e.steps.at(-1).r) : 'in gara')}</span>`;
+      const p = e.pts ? `<span class="pts">${esc(String(e.pts).replace('.', ','))} pt</span>` : '';
+      return `<div class="ent"><div class="who"><b>${esc(e.name)}</b><div class="steps">${steps}</div></div>${p}${tag}</div>`;
+    }).join('')}</article>`;
+  }).join('');
+  list.innerHTML = cards || '<p class="empty">Nessun azzurro in questa vista.</p>';
+}
 
-  // DOMENICA POMERIGGIO
-  {id:"d3", day:"Domenica", period:"Pomeriggio", phase:"Board Rescue · Finale", cat:"F", rel:false, a:[]},
-  {id:"d4", day:"Domenica", period:"Pomeriggio", phase:"Board Rescue · Finale", cat:"M", rel:false, a:[]},
-  {id:"d5", day:"Domenica", period:"Pomeriggio", phase:"Ski · Finale", cat:"F", rel:false, a:[]},
-  {id:"d6", day:"Domenica", period:"Pomeriggio", phase:"Ski · Finale", cat:"M", rel:false, a:[]},
-  {id:"d7", day:"Domenica", period:"Pomeriggio", phase:"Ocean Individual · Finale", cat:"F", rel:false, a:[]},
-  {id:"d8", day:"Domenica", period:"Pomeriggio", phase:"Ocean Individual · Finale", cat:"M", rel:false, a:[]},
-  {id:"d9", day:"Domenica", period:"Pomeriggio", phase:"Ocean Relay · Finale", cat:"X", rel:true, a:[]}
-];
-
-// Risultati già noti (comunicati dal tecnico) - usati come base la prima volta
-// che la pagina viene aperta su un browser; eventuali modifiche fatte
-// direttamente sul telefono restano salvate e hanno la precedenza su questi.
-const SEED_RESULTS = {
-  "s1|Violante Gera": {pos:"3", min:"", sec:""},
-  "s1|Gaja Montin": {pos:"4", min:"", sec:"14.4"},
-  "s2|Valerio Ierardi": {pos:"2", min:"", sec:"11.9"},
-  "s2|Luigi Guarriello": {pos:"3", min:"", sec:"12.3"},
-  "s5|Violante Gera": {pos:"4", min:"", sec:"13.5"},
-  "s5|Gaja Montin": {pos:"8", min:"", sec:"15.3"},
-  "s6|Valerio Ierardi": {pos:"3", min:"", sec:"11.7"},
-  "s6|Luigi Guarriello": {pos:"6", min:"", sec:"12.3"},
-  "s7|Violante Gera": {pos:"2", min:"", sec:""},
-  "s7|Cristina Floris": {pos:"2", min:"", sec:""},
-  "s7|Irene Fulgori": {pos:"2", min:"", sec:""},
-  "s7|Gaja Montin": {pos:"2", min:"", sec:""},
-  "s8|Luigi Guarriello": {pos:"3", min:"", sec:"12.9"},
-  "s8|David Astefani": {pos:"3", min:"", sec:"13.2"},
-  "s8|Alessio Petracca": {pos:"3", min:"", sec:"14.6"},
-  "s8|Valerio Ierardi": {pos:"3", min:"", sec:"11.3"},
-  "s11|Giulia De Monte": {pos:"5", min:"", sec:""},
-  "s11|Irene Fulgori": {pos:"5", min:"", sec:""},
-  "s11|Violante Gera": {pos:"5", min:"", sec:""},
-  "s11|Gaja Montin": {pos:"5", min:"", sec:""},
-  "s12|David Astefani": {pos:"2", min:"", sec:""},
-  "s12|Alessio Petracca": {pos:"2", min:"", sec:""},
-  "s12|Valerio Ierardi": {pos:"2", min:"", sec:""},
-  "s12|Luigi Guarriello": {pos:"2", min:"", sec:""},
-  "s13|Cristina Floris": {pos:"5", min:"", sec:""},
-  "s13|Glenda Gheltrito": {pos:"1", min:"", sec:""},
-  "s14|Matteo Pizzorno": {pos:"5", min:"", sec:""},
-  "s14|David Astefani": {pos:"10", min:"", sec:""},
-  "s15|Giulia De Monte": {pos:"4", min:"", sec:""},
-  "s15|Cristina Floris": {pos:"2", min:"", sec:""},
-  "s16|Matteo Pizzorno": {pos:"6", min:"", sec:""},
-  "s16|Alessio Petracca": {pos:"4", min:"", sec:""},
-  "s17|Cristina Floris": {pos:"3", min:"", sec:""},
-  "s17|Violante Gera": {pos:"3", min:"", sec:""},
-  "s17|Leonardo Candela": {pos:"3", min:"", sec:""},
-  "s17|Alessio Petracca": {pos:"3", min:"", sec:""}
-};
-
-const KEY = "eyc2026-ita-v5";
-let state = {times:{}, results:{}, timeOpen:{}};
-let filter = "all";
-
-function load(){
-  try{
-    const raw = localStorage.getItem(KEY);
-    if(raw) state = JSON.parse(raw);
-  }catch(e){}
-  state.times = state.times || {};
-  state.timeOpen = state.timeOpen || {};
-  // i risultati già presenti sul telefono hanno la precedenza sul seed
-  state.results = Object.assign({}, SEED_RESULTS, state.results || {});
+async function load() {
+  const b = $('reload'); b.classList.add('spin'); b.disabled = true;
+  try {
+    const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    DATA = await r.json();
+    $('hint').textContent = 'Controllato alle ' + new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) + '. Liveheats viene letto ogni 5 minuti circa, dalle 7 alle 20.';
+  } catch (e) {
+    $('hint').textContent = 'Non riesco a caricare i dati adesso: riprova tra poco.';
+  }
+  b.classList.remove('spin'); b.disabled = false;
   render();
 }
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-}
-function getRes(k){ return state.results[k] || {pos:"", min:"", sec:""}; }
-
-const badge = ev => (ev.cat==="F" ? '<span class="badge b-f">Ragazze</span>'
-  : ev.cat==="M" ? '<span class="badge b-m">Ragazzi</span>'
-  : '<span class="badge b-x">Mista</span>')
-  + (ev.rel ? '<span class="badge b-rel">Staffetta</span>' : '')
-  + (ev.a.length===0 ? '<span class="badge b-tbd">Da confermare</span>' : '');
-
-function visible(){
-  let list = PROGRAM.slice();
-  if(filter==="Sabato"||filter==="Domenica") list = list.filter(e=>e.day===filter);
-  if(filter==="F"||filter==="M") list = list.filter(e=>e.cat===filter||e.cat==="X");
-  return list;
-}
-
-function posBadge(k){
-  const r = getRes(k);
-  return '<input class="pos-badge'+(r.pos?"":" empty")+'" type="number" inputmode="numeric" min="1" max="20" placeholder="–" data-k="'+k+'" data-field="pos" value="'+r.pos+'">';
-}
-
-function timeLine(k){
-  const r = getRes(k);
-  const hasTime = !!(r.min || r.sec);
-  if(!hasTime && !state.timeOpen[k]){
-    return '<div class="time-line"><button class="add-time" data-k="'+k+'">+ tempo</button></div>';
-  }
-  return '<div class="time-line"><div class="time-field">'+
-      '<input type="number" inputmode="numeric" min="0" max="59" placeholder="mm" data-k="'+k+'" data-field="min" value="'+r.min+'">'+
-      '<span class="sep">:</span>'+
-      '<input type="number" inputmode="decimal" step="0.01" min="0" max="99" placeholder="ss" data-k="'+k+'" data-field="sec" value="'+r.sec+'">'+
-    '</div></div>';
-}
-
-function renderEvents(){
-  const list = document.getElementById("list");
-  const evs = visible();
-  let html = "";
-  let lastDay = null, lastPeriod = null;
-  evs.forEach(ev=>{
-    if(ev.day !== lastDay){ html += '<h2 class="day-head">'+ev.day+'</h2>'; lastDay = ev.day; lastPeriod = null; }
-    if(ev.period !== lastPeriod){ html += '<h3 class="period-head">'+ev.period+'</h3>'; lastPeriod = ev.period; }
-    const body = ev.a.length ? ('<ul class="ath">'+ev.a.map(a=>{
-        const k = ev.id+"|"+a.nm;
-        return '<li>'+
-          '<div class="row-top">'+
-            '<div class="bib">'+a.b+'</div>'+
-            '<div class="nm"><b>'+a.nm+'</b>'+(a.sub?('<span>'+a.sub+'</span>'):'')+'</div>'+
-            posBadge(k)+
-          '</div>'+
-          timeLine(k)+
-        '</li>';
-      }).join("")+'</ul>')
-      : '<p class="pending">Atleti da confermare</p>';
-    html += '<article class="ev-card">'+
-      '<div class="ev-head">'+
-        '<div class="time-box"><input type="time" value="'+(state.times[ev.id]||"")+'" data-ev="'+ev.id+'" aria-label="Orario '+ev.phase+'"><span class="tl">'+ev.period+'</span></div>'+
-        '<div class="ev-title"><h2>'+ev.phase+'</h2><p class="meta">'+badge(ev)+'</p></div>'+
-      '</div>'+body+
-    '</article>';
-  });
-  list.innerHTML = html;
-}
-
-function renderAthletes(){
-  const map = {};
-  PROGRAM.forEach(ev=>ev.a.forEach(a=>{
-    (map[a.nm] = map[a.nm] || {b:a.b, g:[]}).g.push({ev, sub:a.sub});
-  }));
-  const names = Object.keys(map).sort((x,y)=>map[y].g.length-map[x].g.length || x.localeCompare(y));
-  document.getElementById("list").innerHTML = names.map(nm=>{
-    const A = map[nm];
-    const rows = A.g.map(g=>{
-      const k = g.ev.id+"|"+nm;
-      return '<li>'+
-        '<div class="row-top">'+
-          '<div class="bib" style="font-size:14px">'+(state.times[g.ev.id]||"--")+'</div>'+
-          '<div class="nm"><b>'+g.ev.phase+'</b><span>'+g.ev.day+' '+g.ev.period+(g.sub?(' · '+g.sub):'')+'</span></div>'+
-          posBadge(k)+
-        '</div>'+
-        timeLine(k)+
-      '</li>';
-    }).join("");
-    return '<article class="ev-card">'+
-      '<div class="ev-head">'+
-        '<div class="time-box"><div class="bib" style="margin:0 auto">'+A.b+'</div><span class="tl">pettorina</span></div>'+
-        '<div class="ev-title"><h2>'+nm+'</h2><p class="meta">'+A.g.length+' gare in programma</p></div>'+
-      '</div><ul class="ath">'+rows+'</ul></article>';
-  }).join("");
-}
-
-function render(){
-  if(filter==="ath") renderAthletes(); else renderEvents();
-}
-
-document.getElementById("filters").addEventListener("click", e=>{
-  const b = e.target.closest(".chip"); if(!b) return;
-  filter = b.dataset.f;
-  document.querySelectorAll("#filters .chip").forEach(c=>c.setAttribute("aria-pressed", c===b));
-  render();
-});
-document.getElementById("list").addEventListener("input", e=>{
-  if(e.target.matches("input[type=time]")){
-    const id = e.target.dataset.ev;
-    if(e.target.value) state.times[id] = e.target.value; else delete state.times[id];
-    save();
-    return;
-  }
-  if(e.target.matches("[data-field]")){
-    const k = e.target.dataset.k, field = e.target.dataset.field;
-    const r = getRes(k);
-    r[field] = e.target.value;
-    state.results[k] = r;
-    if(field==="pos") e.target.className = "pos-badge"+(r.pos?"":" empty");
-    save();
-  }
-});
-document.getElementById("list").addEventListener("click", e=>{
-  const b = e.target.closest(".add-time"); if(!b) return;
-  state.timeOpen[b.dataset.k] = true;
-  save(); render();
-});
-document.getElementById("reset").addEventListener("click", ()=>{
-  state = {times:{}, results:{}, timeOpen:{}};
-  try{ localStorage.removeItem(KEY); }catch(e){}
-  render();
-});
-
+$('t-ocean').addEventListener('click', () => { view = 'ocean'; filt = 'tutte'; try { localStorage.setItem('az-view', view); } catch (e) {} render(); });
+$('t-pool').addEventListener('click', () => { view = 'pool'; filt = 'tutte'; try { localStorage.setItem('az-view', view); } catch (e) {} render(); });
+$('filt').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; render(); });
+$('reload').addEventListener('click', load);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 load();
+}
 </script>
+</body>
+</html>
