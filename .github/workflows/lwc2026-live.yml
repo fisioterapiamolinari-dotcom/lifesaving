@@ -1,0 +1,41 @@
+name: LWC 2026 – aggiornamento continuo
+
+# Un'unica esecuzione lunga che aggiorna data.json ogni 2 minuti.
+# Serve perché gli avvii programmati di GitHub ogni 5 minuti spesso non partono.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "40 4 6-13 12 *"    # 06:40 ora sudafricana
+    - cron: "30 10 6-13 12 *"   # 12:30 ora sudafricana (riparte se la prima è finita)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lwc2026-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Aggiorna ogni 2 minuti fino alle 20 (ora sudafricana)
+        run: |
+          git config user.name "lwc2026-bot"
+          git config user.email "actions@users.noreply.github.com"
+          end=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$end" ] && [ "$(date -u +%H)" -lt 18 ]; do
+            python update.py || echo "aggiornamento non riuscito, riprovo"
+            git add data.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "LWC 2026: risultati aggiornati (live)"
+              git pull -q --rebase || git rebase --abort
+              git push -q || echo "push non riuscito, riprovo al prossimo giro"
+            fi
+            sleep 120
+          done
