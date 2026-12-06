@@ -46,6 +46,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button class="tab" role="tab" id="t-oggi" aria-selected="true" type="button">Oggi live</button>
   <button class="tab" role="tab" id="t-rank" aria-selected="false" type="button">Classifica</button>
   <button class="tab" role="tab" id="t-ocean" aria-selected="false" type="button">Azzurri</button>
+  <button class="tab" role="tab" id="t-comp" aria-selected="false" type="button">Competitor</button>
   <button class="tab" role="tab" id="t-prog" aria-selected="false" type="button">Programma</button>
   <button class="tab" role="tab" id="t-pool" aria-selected="false" type="button">Piscina</button>
   <span class="sep"></span>
@@ -59,9 +60,9 @@ main{padding:0 12px 16px;display:grid;gap:6px;max-width:1100px}
 .card h2{font:700 15px/1.2 "Barlow Condensed",Inter,sans-serif;margin:0 0 2px;color:var(--azt);letter-spacing:.01em}
 .ent{display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
 .card h2+.ent{border-top:0}
-.who{flex:1;display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}
+.who{flex:1;display:flex;flex-direction:column}
 .who b{font-weight:600}
-.steps{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.steps{color:var(--mute);font-size:12.5px;white-space:normal}
 .steps .now{color:var(--azt);font-weight:600}
 .tag{flex:none;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--az2);white-space:nowrap}
 .tag.out{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:500}
@@ -204,9 +205,9 @@ function renderToday() {
     const ita = (byDiv[r.div] || []).map(e => {
       const l = e.steps.at(-1);
       const s = e.fp != null ? e.fp + '°' : e.status === 'eliminato' ? 'out' : (e.steps.filter(x => x.done).map(x => rn(x.r) + ' ' + x.p + '°').concat(l.done ? [] : [rn(l.r) + (when(r.div, l.r) && !e.steps.some(x => x.done && x.r === l.r) ? ' ' + when(r.div, l.r).replace('dom ', '') : '')]).join(' › '));
-      return `<b style="font-weight:600">${esc(e.name === 'Squadra' ? 'Italia' : e.name.split(' ').slice(-1)[0])}</b> ${esc(s)}`;
-    }).join(' · ');
-    return `<article class="card"><div class="ent" style="border:0;padding:0"><div class="who"><h2 style="margin:0">${esc(trDiv(r.div))}</h2><span class="steps">${prog}</span></div>${tag}</div>${pod}${ita ? `<div class="steps" style="white-space:normal;color:var(--ink)">🇮🇹 ${ita}</div>` : ''}</article>`;
+      return `<div class="steps" style="color:var(--ink)">🇮🇹 <b style="font-weight:600">${esc(e.name === 'Squadra' ? 'Italia' : e.name)}</b> <span style="color:var(--mute)">${esc(s)}</span></div>`;
+    }).join('');
+    return `<article class="card"><div class="ent" style="border:0;padding:0"><div class="who"><h2 style="margin:0">${esc(trDiv(r.div))}</h2><span class="steps">${prog}</span></div>${tag}</div>${pod}${ita}</article>`;
   }).join('') || '<p class="empty">Niente in questa vista.</p>';
 }
 function renderProg() {
@@ -233,15 +234,47 @@ function renderProg() {
     }).join('')}</article>`;
   }).join('') || '<p class="empty">Niente in questa vista.</p>';
 }
+
+const FLAG = {GER:'🇩🇪', ESP:'🇪🇸', FRA:'🇫🇷', ITA:'🇮🇹'};
+function entryHtml(e, div) {
+  const s = oState(e);
+  const single = !e.steps.some(x => x.r === 'B Final') && e.steps.at(-1).n > 8;
+  const st = e.steps.map((x, i) => {
+    const lab = trRd(x.r, single) + (/Final|Round|Eliminator/.test(x.r) ? '' : x.h);
+    return x.done ? `${esc(lab)} ${x.p ?? '–'}°` : `<span class="now">${esc(lab)} ${esc(when(div, x.r) || 'da correre')}</span>`;
+  }).join(' › ');
+  const tag = s === 'med' ? `<span class="med m${e.fp}">${e.fp}°</span>` : s === 'fin' ? `<span class="tag">${esc(e.fp)}°</span>` : s === 'dq' ? `<span class="tag dq">${esc(e.mod)}</span>` : s === 'out' ? '<span class="tag out">out</span>' : `<span class="tag">${pend({...e, s}) ? esc(trRd(e.steps.at(-1).r, single)) : 'in gara'}</span>`;
+  return {s, html: `<div class="who"><b>${esc(e.name)}</b><span class="steps">${st}</span></div>${tag}`};
+}
+function renderComp() {
+  const R = DATA.rivals || {};
+  const F = {tutte: () => true, Germania: n => n === 'GER', Spagna: n => n === 'ESP', Francia: n => n === 'FRA', 'in gara': () => true};
+  chips(Object.keys(F));
+  const nats = ['GER', 'ESP', 'FRA'].filter(n => filt === 'in gara' || F[filt](n));
+  const divs = [...new Set(nats.flatMap(n => (R[n] || []).map(d => d.d)))];
+  const order = OCEAN.res.map(d => d.d);
+  divs.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+  let live = 0;
+  const cards = divs.map(dv => {
+    const rows = nats.flatMap(n => ((R[n] || []).find(d => d.d === dv) || {e: []}).e.map(e => ({n, ...entryHtml(e, dv)})))
+      .filter(r => filt !== 'in gara' || r.s === 'live');
+    live += rows.filter(r => r.s === 'live').length;
+    if (!rows.length) return '';
+    return `<article class="card"><h2>${esc(trDiv(dv))}</h2>${rows.map(r => `<div class="ent"><span style="flex:none">${FLAG[r.n]}</span>${r.html}</div>`).join('')}</article>`;
+  }).join('');
+  sum.innerHTML = `Oceano · 🇩🇪 Germania, 🇪🇸 Spagna, 🇫🇷 Francia · <b>${live}</b> ancora in gara`;
+  list.innerHTML = cards || '<p class="empty">Nessun atleta in questa vista.</p>';
+}
 function render() {
   $('t-ocean').setAttribute('aria-selected', view === 'ocean');
   $('t-pool').setAttribute('aria-selected', view === 'pool');
   $('t-prog').setAttribute('aria-selected', view === 'prog');
   $('t-oggi').setAttribute('aria-selected', view === 'oggi');
   $('t-rank').setAttribute('aria-selected', view === 'rank');
+  $('t-comp').setAttribute('aria-selected', view === 'comp');
   if (!DATA) { list.innerHTML = '<p class="empty">Carico i dati…</p>'; return; }
   $('at').textContent = 'Dati Liveheats ' + DATA.updated;
-  view === 'ocean' ? renderOcean() : view === 'prog' ? renderProg() : view === 'oggi' ? renderToday() : view === 'rank' ? renderRank() : renderPool();
+  view === 'ocean' ? renderOcean() : view === 'prog' ? renderProg() : view === 'oggi' ? renderToday() : view === 'rank' ? renderRank() : view === 'comp' ? renderComp() : renderPool();
 }
 const setView = v => { view = v; filt = 'tutte'; try { localStorage.setItem('az-view2', v); } catch (e) {} render(); };
 $('t-ocean').addEventListener('click', () => setView('ocean'));
@@ -249,6 +282,7 @@ $('t-pool').addEventListener('click', () => setView('pool'));
 $('t-prog').addEventListener('click', () => setView('prog'));
 $('t-oggi').addEventListener('click', () => setView('oggi'));
 $('t-rank').addEventListener('click', () => setView('rank'));
+$('t-comp').addEventListener('click', () => setView('comp'));
 $('filt').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; render(); });
 async function load() {
   const b = $('reload'); b.classList.add('spin');
