@@ -251,7 +251,8 @@ function renderComp() {
   const F = {tutte: () => true, Germania: n => n === 'GER', Spagna: n => n === 'ESP', Francia: n => n === 'FRA', 'in gara': () => true};
   chips(Object.keys(F));
   const nats = ['GER', 'ESP', 'FRA'].filter(n => filt === 'in gara' || F[filt](n));
-  const divs = [...new Set(nats.flatMap(n => (R[n] || []).map(d => d.d)))];
+  const open = new Set(TODAY.T.filter(([, rounds]) => rounds.some(r => r[1] < r[2])).map(([d]) => d));
+  const divs = [...new Set(nats.flatMap(n => (R[n] || []).map(d => d.d)))].filter(d => open.has(d));
   const order = OCEAN.res.map(d => d.d);
   divs.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   let live = 0;
@@ -262,8 +263,8 @@ function renderComp() {
     if (!rows.length) return '';
     return `<article class="card"><h2>${esc(trDiv(dv))}</h2>${rows.map(r => `<div class="ent"><span style="flex:none">${FLAG[r.n]}</span>${r.html}</div>`).join('')}</article>`;
   }).join('');
-  sum.innerHTML = `Oceano · 🇩🇪 Germania, 🇪🇸 Spagna, 🇫🇷 Francia · <b>${live}</b> ancora in gara`;
-  list.innerHTML = cards || '<p class="empty">Nessun atleta in questa vista.</p>';
+  sum.innerHTML = `Gare ancora da finire · <b>${divs.length}</b> · 🇩🇪 🇪🇸 🇫🇷 <b>${live}</b> atleti ancora in gara`;
+  list.innerHTML = cards || '<p class="empty">Nessuna gara ancora da finire con questi atleti.</p>';
 }
 function render() {
   $('t-ocean').setAttribute('aria-selected', view === 'ocean');
