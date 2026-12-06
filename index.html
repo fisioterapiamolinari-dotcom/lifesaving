@@ -76,7 +76,7 @@ footer{padding:0 12px 20px;font-size:12px;color:var(--mute)}
 footer a{color:inherit}
 </style>
 <main id="list"></main>
-<footer>Fonte: <a href="https://liveheats.com/ils">Liveheats</a>, letto in automatico ogni 5 minuti circa. Punti con la tabella ILS (1° 20 … 16° 1, pari merito divisi, DSQ/DNF in finale A 8, in B 1). Il tasto Aggiorna ricarica gli ultimi dati; la pagina si aggiorna anche da sola ogni 3 minuti.</footer>
+<footer>Fonte: <a href="https://liveheats.com/ils">Liveheats</a>, letto in automatico ogni minuto circa. Punti con la tabella ILS (1° 20 … 16° 1, pari merito divisi, DSQ/DNF in finale A 8, in B 1). Il tasto Aggiorna ricarica gli ultimi dati; la pagina si aggiorna anche da sola ogni 2 minuti.</footer>
 <script>
 {
 let DATA = null, OCEAN = {at: '', res: []}, TODAY = {T: []}, PDIVS = [];
@@ -305,7 +305,7 @@ async function load() {
 }
 $('reload').addEventListener('click', load);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-setInterval(load, 180000);
+setInterval(load, 120000);
 load();
 }
 </script>
