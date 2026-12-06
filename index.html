@@ -7,16 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: bollettino di gara a bordo vasca, asciutto e veloce da leggere
-   IDEA: il cartellino dei risultati appeso in zona chiamata, uno per gara
-   PICTURE: la lista stessa dei cartellini, con il percorso turno per turno
-   COLOUR and TYPE: azzurro Italia pieno, bianco, oro/argento/bronzo come unici accenti; Barlow Condensed + Inter
-   LAYOUT: testata azzurra con stato e tasto, schede Oceano/Piscina, filtri, cartellini in una colonna */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1420);--card:light-dark(#fff,#132133);--ink:light-dark(#0d1b2a,#e8eef6);--mute:light-dark(#5a6b7f,#93a4b8);--line:light-dark(#dde5ee,#22344a);--az:#0a5fb4;--az2:light-dark(#e6f0fb,#11304f);--gold:#c9a227;--silv:#8f9aa6;--brz:#b0703a;--red:light-dark(#b3261e,#ff8a80)}
+/* VOICE: tabellone a bordo vasca, denso e leggibile in un colpo d'occhio
+   IDEA: il foglio risultati appeso in zona chiamata: una riga per azzurro
+   PICTURE: la lista compatta stessa, con il percorso turno per turno su una riga
+   COLOUR and TYPE: azzurro Italia, bianco, oro/argento/bronzo come accenti; Barlow Condensed + Inter
+   LAYOUT: barra azzurra sottile fissa, schede e filtri su una riga, gare in 1 colonna (2 da 700px) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1420);--card:light-dark(#fff,#132133);--ink:light-dark(#0d1b2a,#e8eef6);--mute:light-dark(#5a6b7f,#93a4b8);--line:light-dark(#e3e9f0,#22344a);--az:#0a5fb4;--azt:light-dark(#0a5fb4,#7fb6ee);--az2:light-dark(#e6f0fb,#11304f);--gold:#c9a227;--silv:#8f9aa6;--brz:#b0703a;--red:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,139 +23,246 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <style>
-.top{background:var(--az);color:#fff;padding:18px max(5vw,16px) 16px}
-.top h1{font-size:clamp(32px,8vw,46px);text-wrap:balance}
-.top p{margin:4px 0 0;opacity:.9;font-size:14px}
-.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.upd{flex:1 1 180px;font-size:14px}
-.upd b{display:block;font-size:18px}
-.rb{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--az);font-weight:600}
+.top{position:sticky;top:0;z-index:3;background:var(--az);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font:700 21px/1 "Barlow Condensed",Inter,sans-serif;margin:0;flex:1}
+.top h1 small{display:block;font:500 12px/1.3 Inter,sans-serif;opacity:.85;margin-top:2px}
+.rb{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--az);font-weight:600;font-size:14px;flex:none}
 .rb.spin span{display:inline-block;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.hint{margin:10px 0 0;font-size:13px;opacity:.85}
+.ctl{display:flex;gap:6px;align-items:center;padding:8px 12px 4px;overflow-x:auto}
+.tab,.chip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:13px;font-weight:600}
+.tab[aria-selected=true]{background:var(--az);border-color:var(--az);color:#fff}
+.chip{font-weight:500}
+.chip[aria-pressed=true]{background:var(--az2);border-color:var(--az)}
+.sep{flex:none;width:1px;height:22px;background:var(--line)}
+.sum{padding:2px 12px 6px;color:var(--mute);font-size:13px}
+.sum b{color:var(--azt);font-weight:700}
 </style>
 <header class="top">
-  <h1>Azzurri a Port Elizabeth</h1>
-  <p>Mondiali di salvamento LWC 2026 · Nazionale Open</p>
-  <div class="bar">
-    <div class="upd"><span id="atl">Dati Liveheats delle</span><b id="at">–</b></div>
-    <button class="rb" id="reload" type="button"><span>↻</span> Aggiorna</button>
-  </div>
-  <p class="hint" id="hint">I dati arrivano da Liveheats ogni 5 minuti circa, dalle 7 alle 20.</p>
+  <h1>Azzurri · LWC 2026<small id="at">–</small></h1>
+  <button class="rb" id="reload" type="button"><span>↻</span> Aggiorna</button>
 </header>
-<style>
-.tabs{display:flex;gap:6px;padding:12px max(5vw,16px) 0;position:sticky;top:0;background:var(--bg);z-index:2}
-.tab{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:600}
-.tab[aria-selected=true]{background:var(--az);border-color:var(--az);color:#fff}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px max(5vw,16px) 0}
-.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.sum .big{font-size:30px;display:block;color:var(--az)}
-:root[data-theme=dark] .sum .big{color:#7fb6ee}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sum .big{color:#7fb6ee}}
-.sum small{color:var(--mute);font-size:13px}
-.filt{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px) 4px}
-.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
-.chip[aria-pressed=true]{background:var(--az2);border-color:var(--az);color:var(--ink);font-weight:600}
-</style>
-<nav class="tabs" role="tablist">
-  <button class="tab" role="tab" id="t-ocean" aria-selected="true" type="button">Oceano</button>
+<nav class="ctl" id="ctl">
+  <button class="tab" role="tab" id="t-oggi" aria-selected="true" type="button">Oggi live</button>
+  <button class="tab" role="tab" id="t-rank" aria-selected="false" type="button">Classifica</button>
+  <button class="tab" role="tab" id="t-ocean" aria-selected="false" type="button">Azzurri</button>
+  <button class="tab" role="tab" id="t-prog" aria-selected="false" type="button">Programma</button>
   <button class="tab" role="tab" id="t-pool" aria-selected="false" type="button">Piscina</button>
+  <span class="sep"></span>
+  <span id="filt" style="display:contents"></span>
 </nav>
-<section class="sum" id="sum"></section>
-<div class="filt" id="filt"></div>
+<p class="sum" id="sum"></p>
 <style>
-main{padding:8px max(5vw,16px) 40px;display:grid;gap:10px;max-width:760px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px}
-.card h2{font-size:22px;margin-bottom:6px}
-.ent{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
-.ent:first-of-type{border-top:0}
-.who{flex:1}
+main{padding:0 12px 16px;display:grid;gap:6px;max-width:1100px}
+@media(min-width:700px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.card h2{font:700 15px/1.2 "Barlow Condensed",Inter,sans-serif;margin:0 0 2px;color:var(--azt);letter-spacing:.01em}
+.ent{display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}
+.card h2+.ent{border-top:0}
+.who{flex:1;display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}
 .who b{font-weight:600}
-.steps{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:2px}
-.steps .now{color:var(--az);font-weight:600}
-:root[data-theme=dark] .steps .now{color:#7fb6ee}
-.tag{flex:none;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--az2);white-space:nowrap}
-.tag.out{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.steps{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.steps .now{color:var(--azt);font-weight:600}
+.tag{flex:none;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--az2);white-space:nowrap}
+.tag.out{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:500}
 .tag.dq{color:var(--red);border:1px solid currentColor;background:transparent}
-.med{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px "Barlow Condensed",sans-serif;color:#fff}
+.med{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif;color:#fff}
 .m1{background:var(--gold)}.m2{background:var(--silv)}.m3{background:var(--brz)}
-.pts{font-size:13px;color:var(--mute);white-space:nowrap}
-.empty{color:var(--mute);padding:20px 4px}
-footer{padding:0 max(5vw,16px) 32px;font-size:13px;color:var(--mute)}
+.pts{font-size:12px;color:var(--mute);white-space:nowrap}
+.rk{width:100%;border-collapse:collapse;font-size:13.5px}.rk th{font-size:11.5px;color:var(--mute);font-weight:500;text-align:right;padding:2px 4px}.rk td{text-align:right;padding:4px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}.rk th:nth-child(2),.rk td:nth-child(2){text-align:left;width:100%}.rk th:first-child,.rk td:first-child{text-align:left;width:1px;color:var(--mute)}.rk tr.it td{background:var(--az2)}.rk .md{color:var(--mute);font-size:12px}
+.empty{color:var(--mute);padding:12px 2px}
+footer{padding:0 12px 20px;font-size:12px;color:var(--mute)}
 footer a{color:inherit}
 </style>
 <main id="list"></main>
-<footer>Fonte: <a href="https://liveheats.com/ils">Liveheats – LWC 2026</a>. Punti con la tabella ILS (1° 20 … 16° 1; pari merito divisi; DSQ/DNF in finale A 8, in finale B 1). Il totale non conta il SERC, come la classifica ufficiale della piscina.</footer>
+<footer>Fonte: <a href="https://liveheats.com/ils">Liveheats</a>, letto in automatico ogni 5 minuti circa. Punti con la tabella ILS (1° 20 … 16° 1, pari merito divisi, DSQ/DNF in finale A 8, in B 1). Il tasto Aggiorna ricarica gli ultimi dati; la pagina si aggiorna anche da sola ogni 2 minuti.</footer>
 <script>
 {
+let DATA = null, OCEAN = {at: '', res: []}, TODAY = {T: []}, PDIVS = [];
+const fmt = n => String(Math.round(n * 2) / 2).replace('.', ',');
+const NAT = {ITA:'Italia',AUS:'Australia',NZL:'Nuova Zelanda',GER:'Germania',FRA:'Francia',ESP:'Spagna',POL:'Polonia',RSA:'Sudafrica',GBR:'Gran Bretagna',JPN:'Giappone',USA:'Stati Uniti',CAN:'Canada',HKG:'Hong Kong',BRA:'Brasile',SUI:'Svizzera',BEL:'Belgio',IRL:'Irlanda',NED:'Paesi Bassi',SRI:'Sri Lanka',EGY:'Egitto',ARG:'Argentina',IRI:'Iran',DEN:'Danimarca',CZE:'Rep. Ceca',AUT:'Austria',KSA:'Arabia Saudita',LTU:'Lituania',SGP:'Singapore',CHN:'Cina',TPE:'Taipei',NOR:'Norvegia',TUR:'Turchia',MAR:'Marocco'};
+const PG = {'200m Obstacle Swim':'200m ostacoli','50m Manikin Carry':'50m manichino','100m Rescue Medley':'100m percorso misto','100m Manikin Carry with Fins':'100m manichino pinne','100m Manikin Tow with Fins':'100m pinne e torpedo','200m Super Lifesaver':'200m Super Lifesaver','Line Throw':'Lancio corda','4x50m Medley Relay':'4x50m mista','4x50m Lifesaver Relay':'4x50m lifesaver','4x25m Manikin Relay':'4x25m manichino','4x50m Obstacle Relay':'4x50m ostacoli'};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GEN = {Women:'Donne', Men:'Uomini', Mixed:'Misti'};
-const EV = {'Surf Race':'Surf race','Board Race':'Board race','Surf Ski Race':'Surf ski','Beach Flags':'Beach flags','Beach Sprint':'Beach sprint','Board Rescue':'Board rescue','Rescue Tube Rescue':'Rescue tube rescue','Beach Relay':'Staffetta beach','Oceanwoman Relay':'Staffetta Oceanwoman','Oceanman Relay':'Staffetta Oceanman','Ocean Lifesaver Relay':'Staffetta Ocean Lifesaver','200m Obstacle Swim':'200m ostacoli','50m Manikin Carry':'50m trasporto manichino','100m Rescue Medley':'100m percorso misto','100m Manikin Carry with Fins':'100m manichino con pinne','100m Manikin Tow with Fins':'100m manichino pinne e torpedo','200m Super Lifesaver':'200m Super Lifesaver','Line Throw':'Lancio della corda','4x50m Medley Relay':'Staffetta 4x50m mista','4x50m Lifesaver Relay':'Staffetta 4x50m lifesaver','4x25m Manikin Relay':'Staffetta 4x25m manichino','4x50m Obstacle Relay':'Staffetta 4x50m ostacoli'};
-const RD = {'Heat':'Batteria','Quarterfinal':'Quarti','Semifinal':'Semi','B Final':'Finale B','Final':'Finale A','Round 1':'Turno 1'};
-const trDiv = d => { if (d === 'SERC') return 'SERC'; const [g, ...r] = d.split(' '); const ev = r.join(' '); return (GEN[g] || g) + ' · ' + (EV[ev] || ev); };
-const trRd = r => r.startsWith('Round robin') ? 'Round robin' : (RD[r] || r);
-const fmtT = t => t == null || t === 0 ? '' : String(t).replace('.', ',');
-let DATA = null, view = 'ocean', filt = 'tutte';
-try { view = localStorage.getItem('az-view') || 'ocean'; } catch (e) {}
+const EV = {'Surf Race':'Surf race','Board Race':'Board race','Surf Ski Race':'Surf ski','Beach Flags':'Beach flags','Beach Sprint':'Beach sprint','Board Rescue':'Board rescue','Rescue Tube Rescue':'Rescue tube','Beach Relay':'Staff. beach','Oceanwoman Relay':'Staff. Oceanwoman','Oceanman Relay':'Staff. Oceanman','Ocean Lifesaver Relay':'Staff. Ocean Lifesaver'};
+const RD = {'Heat':'Batt','Quarterfinal':'Quarti','Semifinal':'Semi','B Final':'F.B','Final':'F.A','Round 1':'T1'};
+const trPool = d => { if (d === 'SERC') return 'SERC'; const [g, ...r] = d.split(' '); const ev = r.join(' '); return ({Women:'Donne',Men:'Uomini',Mixed:'Misti'}[g] || g) + ' · ' + (PG[ev] || ev); };
+const trDiv = d => { const [g, ...r] = d.split(' '); const ev = r.join(' '); return (GEN[g] || g) + ' · ' + (EV[ev] || ev); };
+const trRd = (r, single) => r.startsWith('Round robin') ? 'RR' : (r === 'Final' && single ? 'Finale' : (RD[r] || r));
+
+const SCHED = [
+ ['sab','8:30','Women Rescue Tube Rescue','Heat'],['sab','8:30','Men Board Rescue','Heat'],['sab','9:30','Women Board Rescue','Heat'],['sab','9:30','Men Surf Race','Semifinal'],['sab','9:50','Men Rescue Tube Rescue','Heat'],['sab','10:10','Women Surf Race','Semifinal'],
+ ['sab','10:50','Women Beach Sprint','Heat'],['sab','10:50','Men Beach Sprint','Heat'],['sab','12:10','Women Beach Sprint','Quarterfinal'],['sab','12:10','Men Beach Sprint','Quarterfinal'],['sab','12:40','Women Beach Sprint','Semifinal'],['sab','12:40','Men Beach Sprint','Semifinal'],
+ ['sab','13:10','Mixed Ocean Lifesaver Relay','Semifinal'],['sab','13:50','Women Surf Race','Final'],['sab','13:50','Women Beach Relay','Heat'],['sab','14:00','Men Surf Race','Final'],['sab','14:10','Women Board Rescue','B Final'],['sab','14:10','Women Board Rescue','Final'],['sab','14:20','Men Beach Relay','Heat'],
+ ['sab','14:30','Men Board Rescue','B Final'],['sab','14:30','Men Board Rescue','Final'],['sab','14:50','Women Rescue Tube Rescue','B Final'],['sab','14:50','Women Rescue Tube Rescue','Final'],['sab','15:10','Men Rescue Tube Rescue','B Final'],['sab','15:10','Men Rescue Tube Rescue','Final'],
+ ['sab','15:40','Women Oceanwoman','Semifinal'],['sab','16:20','Men Oceanman','Semifinal'],['sab','16:20','Women Beach Sprint','B Final'],['sab','16:20','Women Beach Sprint','Final'],['sab','16:30','Women Beach Relay','B Final'],['sab','16:30','Women Beach Relay','Final'],['sab','17:00','Men Beach Sprint','B Final'],['sab','17:00','Men Beach Sprint','Final'],['sab','17:10','Men Beach Relay','B Final'],['sab','17:10','Men Beach Relay','Final'],
+ ['dom','7:30','Women Beach Flags','Heat'],['dom','8:15','Men Surf Ski Race','Heat'],['dom','8:50','Women Board Race','Heat'],['dom','9:05','Men Board Race','Heat'],['dom','9:20','Men Beach Flags','Heat'],['dom','9:40','Women Surf Ski Race','Heat'],['dom','10:30','Women Oceanwoman Relay','Final'],
+ ['dom','10:50','Men Oceanman Relay','Final'],['dom','10:50','Women Beach Flags','Final'],['dom','11:20','Men Beach Flags','Final'],['dom','12:40','Mixed Ocean Lifesaver Relay','Final'],['dom','13:10','Women Surf Ski Race','Final'],['dom','13:20','Men Surf Ski Race','Final'],['dom','13:30','Women Board Race','Final'],['dom','13:40','Men Board Race','Final'],
+ ['dom','13:50','Women Oceanwoman','Eliminator'],['dom','15:20','Men Oceanman','Eliminator']];
+const ALIAS = {'Men Surf Ski Race':{Quarterfinal:'Heat'},'Women Beach Flags':{Quarterfinal:'Heat'},'Men Beach Flags':{Quarterfinal:'Heat'},'Women Beach Relay':{'Round 1':'Heat'},'Women Oceanwoman':{RR:'Semifinal'},'Men Oceanman':{RR:'Semifinal'},'Men Oceanman Relay':{Semifinal:'Final'}};
+const roundKey = (div, r) => { const rr = r.startsWith('Round robin') ? 'RR' : /Eliminator/.test(r) ? 'Eliminator' : r; return (ALIAS[div] && ALIAS[div][rr]) || rr; };
+const when = (div, r) => { const k = roundKey(div, r); const s = SCHED.find(x => x[2] === div && x[3] === k); return s ? s[0] + ' ' + s[1] : ''; };
+const RLAB = {Heat:'Batterie',Quarterfinal:'Quarti',Semifinal:'Semifinale','B Final':'Finale B',Final:'Finale A',Eliminator:'Eliminator'};
+
+let view = 'oggi', filt = 'tutte';
+try { view = localStorage.getItem('az-view2') || 'oggi'; } catch (e) {}
 const $ = id => document.getElementById(id);
 const sum = $('sum'), list = $('list');
 
-const stateOf = e => e.medal ? 'med' : e.status === 'finale' ? (e.mod ? 'dq' : 'fin') : e.status === 'eliminato' ? 'out' : 'live';
-const pending = e => { const l = e.steps.at(-1); return e.status === 'in gara' && /Final/.test(l.r) && !l.done; };
-
+function oState(e) {
+  if (e.mod) return 'dq';
+  if (e.fp != null) return e.fp <= 3 && e.steps.at(-1).r === 'Final' ? 'med' : 'fin';
+  if (e.status === 'eliminato') return 'out';
+  return 'live';
+}
+const pend = e => e.s === 'live' && /Final/.test(e.steps.at(-1).r);
+function chips(keys) {
+  if (!keys.includes(filt)) filt = 'tutte';
+  $('filt').innerHTML = keys.map(k => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${k === filt}">${esc(k[0].toUpperCase() + k.slice(1))}</button>`).join('');
+}
+function renderOcean() {
+  const all = OCEAN.res.flatMap(d => d.e.map(e => ({...e, s: oState(e)})));
+  sum.innerHTML = `<b>${all.filter(e => e.s === 'med').length}</b> medaglie · <b>${all.filter(e => e.s === 'fin' || e.s === 'med').length}</b> finali corse · <b>${all.filter(pend).length}</b> finali da correre · <b>${all.filter(e => e.s === 'live').length}</b> ancora in gara`;
+  const F = {tutte: () => true, 'in gara': e => e.s === 'live', finali: e => e.s === 'fin' || e.s === 'med' || pend(e), eliminati: e => e.s === 'out' || e.s === 'dq'};
+  chips(Object.keys(F));
+  list.innerHTML = OCEAN.res.map(d => {
+    const es = d.e.map(e => ({...e, s: oState(e)})).filter(F[filt]);
+    if (!es.length) return '';
+    return `<article class="card"><h2>${esc(trDiv(d.d))}</h2>${es.map(e => {
+      const single = !e.steps.some(s => s.r === 'B Final') && e.steps.at(-1).n > 8;
+      const st = e.steps.map((s, i) => {
+        const lab = trRd(s.r, single) + (/Final|Round/.test(s.r) ? '' : s.h);
+        return s.done ? `${esc(lab)} ${s.p}°` : `<span class="now">${esc(lab)} ${esc(when(d.d, s.r) || 'da correre')}</span>`;
+      }).join(' › ');
+      const tag = e.s === 'med' ? `<span class="med m${e.fp}">${e.fp}°</span>`
+        : e.s === 'fin' ? `<span class="tag">${esc(e.fp)}°</span>`
+        : e.s === 'dq' ? `<span class="tag dq">${esc(e.mod)}</span>`
+        : e.s === 'out' ? `<span class="tag out">out</span>`
+        : `<span class="tag">${pend(e) ? esc(trRd(e.steps.at(-1).r, single)) : 'in gara'}</span>`;
+      return `<div class="ent"><div class="who"><b>${esc(e.name)}</b><span class="steps">${st}</span></div>${tag}</div>`;
+    }).join('')}</article>`;
+  }).join('') || '<p class="empty">Nessun azzurro in questa vista.</p>';
+}
+function renderPool() {
+  const all = PDIVS.flatMap(d => d.e.map(e => ({...e, g: d.d})));
+  const meds = all.filter(e => e.medal);
+  const st = DATA.standings, poolPts = (st.pool.ITA || 0);
+  sum.innerHTML = `<b>${meds.length}</b> medaglie (${meds.filter(e => e.medal === 1).length} ori, ${meds.filter(e => e.medal === 2).length} argenti, ${meds.filter(e => e.medal === 3).length} bronzi) · <b>${fmt(poolPts)}</b> punti ILS (senza SERC)`;
+  const F = {tutte: () => true, medaglie: e => e.medal, 'finali A': e => e.status === 'finale' && e.steps.at(-1).r === 'Final', altre: e => !(e.status === 'finale' && e.steps.at(-1).r === 'Final')};
+  chips(Object.keys(F));
+  list.innerHTML = PDIVS.map(d => {
+    const es = d.e.filter(F[filt]);
+    if (!es.length) return '';
+    return `<article class="card"><h2>${esc(trPool(d.d))}</h2>${es.map(e => {
+      const l = e.steps.at(-1);
+      const tag = e.medal ? `<span class="med m${e.medal}">${e.medal}°</span>` : e.mod ? `<span class="tag dq">${esc(e.mod)}</span>` : e.fp ? `<span class="tag">${esc(e.fp)}°</span>` : '<span class="tag out">out</span>';
+      const det = (l.r === 'Final' ? 'F.A' : l.r === 'B Final' ? 'F.B' : trRd(l.r)) + (l.t ? ' · ' + String(l.t).replace('.', ',') : '');
+      return `<div class="ent"><div class="who"><b>${esc(e.name)}</b><span class="steps">${esc(det)}</span></div>${tag}</div>`;
+    }).join('')}</article>`;
+  }).join('') || '<p class="empty">Nessun risultato in questa vista.</p>';
+}
+function renderRank() {
+  const st = DATA.standings;
+  const nats = new Set([...Object.keys(st.pool), ...Object.keys(st.poolSerc), ...Object.keys(st.ocean)]);
+  const rows = [...nats].map(n => {
+    const p = st.pool[n] || 0, s = st.poolSerc[n] || 0, o = st.ocean[n] || 0;
+    return {n, p: p + (filt === 'senza SERC' ? 0 : s), o, tot: p + o + (filt === 'senza SERC' ? 0 : s), m: st.medals[n] || [0, 0, 0]};
+  }).sort((a, b) => b.tot - a.tot);
+  const F = {'con SERC': 1, 'senza SERC': 1};
+  if (!F[filt]) filt = 'con SERC';
+  $('filt').innerHTML = Object.keys(F).map(k => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${k === filt}">${esc(k[0].toUpperCase() + k.slice(1))}</button>`).join('');
+  const ita = rows.findIndex(r => r.n === 'ITA');
+  sum.innerHTML = `Piscina + Oceano (${st.oceanDone}/21 finali) · Italia <b>${ita + 1}ª</b>` + (ita > 0 ? ` a ${fmt(rows[0].tot - rows[ita].tot)} dalla 1ª` : '') + (rows[ita + 1] ? `, +${fmt(rows[ita].tot - rows[ita + 1].tot)} sulla ${ita + 2}ª` : '');
+  const top = rows.slice(0, 10);
+  if (ita >= 10) top.push(rows[ita]);
+  list.innerHTML = `<article class="card" style="grid-column:1/-1"><table class="rk"><thead><tr><th>#</th><th>Nazione</th><th>Tot</th><th>Pisc.</th><th>Oc.</th><th>Med.</th></tr></thead><tbody>${top.map(r => {
+    const i = rows.indexOf(r) + 1;
+    return `<tr class="${r.n === 'ITA' ? 'it' : ''}"><td>${i}</td><td><b>${esc(NAT[r.n] || r.n)}</b></td><td><b>${fmt(r.tot)}</b></td><td>${fmt(r.p)}</td><td>${fmt(r.o)}</td><td class="md">${r.m.join('·')}</td></tr>`;
+  }).join('')}</tbody></table></article>`;
+}
+const rn = x => RN[x.replace('Round robin : ', 'RR ')] || x;
+const RN = {Heat:'Batt',Quarterfinal:'Quarti',Semifinal:'Semi','B Final':'F.B',Final:'Finale','RR Round 1':'RR','Eliminator One':'Elim.1','Eliminator Two':'Elim.2','Final Eliminator':'Finale'};
+function renderToday() {
+  const byDiv = Object.fromEntries(OCEAN.res.map(d => [d.d, d.e]));
+  const rows = TODAY.T.map(([div, rounds, pod]) => {
+    const done = rounds.every(r => r[1] === r[2]);
+    const started = rounds.some(r => r[1] > 0);
+    const next = rounds.find(r => r[1] < r[2]);
+    const t = next ? when(div, next[0]) : '';
+    const sortKey = done ? '99' : (t ? t.replace('dom ', '').padStart(5, '0') : (started ? '00' : '98'));
+    return {div, rounds, pod, done, started, next, t, sortKey};
+  }).sort((a, b) => a.done - b.done || a.sortKey.localeCompare(b.sortKey));
+  const live = rows.filter(r => r.rounds.some(x => x[1] > 0 && x[1] < x[2])).length, fin = rows.filter(r => r.done).length;
+  sum.innerHTML = `Domenica · <b>${live}</b> in corso · <b>${rows.length - live - fin}</b> in attesa · <b>${fin}</b> concluse`;
+  const F = {tutte: () => true, 'in corso': r => r.rounds.some(x => x[1] > 0 && x[1] < x[2]), 'in attesa': r => !r.done && !r.rounds.some(x => x[1] > 0 && x[1] < x[2]), concluse: r => r.done};
+  chips(Object.keys(F));
+  list.innerHTML = rows.filter(F[filt]).map(r => {
+    const prog = r.rounds.map(([n, a, b]) => `<span class="${a === b ? '' : a > 0 ? 'now' : ''}">${esc(rn(n))} ${a === b ? '✓' : b > 1 ? a + '/' + b : '·'}</span>`).join(' ');
+    const partial = r.rounds.some(x => x[1] > 0 && x[1] < x[2]);
+    const tag = r.done ? '<span class="tag out">conclusa</span>' : partial ? '<span class="tag" style="background:var(--az);color:#fff">LIVE</span>' : `<span class="tag">${esc(r.t ? r.t.replace('dom ', '') : 'oggi')}</span>`;
+    const pod = r.pod.length ? `<div class="steps">${r.pod.map(p => `${p[0]}° ${esc(p[1])}${p[2] ? ' ' + esc(p[2].split(' ').slice(-1)[0]) : ''}`).join(' · ')}</div>` : '';
+    const ita = (byDiv[r.div] || []).map(e => {
+      const l = e.steps.at(-1);
+      const s = e.fp != null ? e.fp + '°' : e.status === 'eliminato' ? 'out' : (e.steps.filter(x => x.done).map(x => rn(x.r) + ' ' + x.p + '°').concat(l.done ? [] : [rn(l.r) + (when(r.div, l.r) && !e.steps.some(x => x.done && x.r === l.r) ? ' ' + when(r.div, l.r).replace('dom ', '') : '')]).join(' › '));
+      return `<b style="font-weight:600">${esc(e.name === 'Squadra' ? 'Italia' : e.name.split(' ').slice(-1)[0])}</b> ${esc(s)}`;
+    }).join(' · ');
+    return `<article class="card"><div class="ent" style="border:0;padding:0"><div class="who"><h2 style="margin:0">${esc(trDiv(r.div))}</h2><span class="steps">${prog}</span></div>${tag}</div>${pod}${ita ? `<div class="steps" style="white-space:normal;color:var(--ink)">🇮🇹 ${ita}</div>` : ''}</article>`;
+  }).join('') || '<p class="empty">Niente in questa vista.</p>';
+}
+function renderProg() {
+  const byDiv = Object.fromEntries(OCEAN.res.map(d => [d.d, d.e]));
+  const F = {tutte: () => true, 'con azzurri': x => x.ita.length, sabato: x => x.s[0] === 'sab', domenica: x => x.s[0] === 'dom'};
+  const rows = SCHED.map(s => {
+    const ita = (byDiv[s[2]] || []).map(e => {
+      const st = e.steps.find(x => roundKey(s[2], x.r) === s[3]);
+      return st ? {name: e.name, st} : null;
+    }).filter(Boolean);
+    return {s, ita};
+  });
+  const next = rows.filter(x => x.ita.some(i => !i.st.done));
+  sum.innerHTML = `Programma ufficiale Oceano (orari indicativi) · <b>${next.length}</b> turni con azzurri ancora da correre`;
+  chips(Object.keys(F));
+  const days = {sab: 'Sabato 5 dicembre', dom: 'Domenica 6 dicembre'};
+  list.innerHTML = ['sab', 'dom'].map(day => {
+    const rs = rows.filter(x => x.s[0] === day).filter(F[filt]);
+    if (!rs.length) return '';
+    return `<article class="card"><h2>${days[day]}</h2>${rs.map(x => {
+      const who = x.ita.map(i => esc(i.name === 'Squadra' ? 'Italia' : i.name.split(' ').slice(-1)[0]) + (i.st.done ? ' ' + i.st.p + '°' : '')).join(', ');
+      const done = x.ita.length && x.ita.every(i => i.st.done);
+      return `<div class="ent"><span class="pts" style="width:38px">${esc(x.s[1])}</span><div class="who"><b style="font-weight:${x.ita.length ? 600 : 400};${x.ita.length ? '' : 'color:var(--mute)'}">${esc(trDiv(x.s[2]))} · ${esc(RLAB[x.s[3]] || x.s[3])}</b><span class="steps">${who}</span></div>${x.ita.length ? `<span class="tag ${done ? 'out' : ''}">${done ? 'fatto' : 'ITA'}</span>` : ''}</div>`;
+    }).join('')}</article>`;
+  }).join('') || '<p class="empty">Niente in questa vista.</p>';
+}
 function render() {
   $('t-ocean').setAttribute('aria-selected', view === 'ocean');
   $('t-pool').setAttribute('aria-selected', view === 'pool');
-  if (!DATA) { list.innerHTML = '<p class="empty">Dati non ancora disponibili: tocca Aggiorna tra qualche minuto.</p>'; return; }
-  $('at').textContent = DATA.updated;
-  const ev = DATA.events[view];
-  const all = ev.divs.flatMap(d => d.e.map(e => ({...e, s: stateOf(e), serc: d.d === 'SERC'})));
-  const pts = all.filter(e => !e.serc).reduce((a, e) => a + e.pts, 0);
-  sum.innerHTML = `<div><span class="big">${all.filter(e => e.medal).length}</span><small>medaglie</small></div>`
-    + `<div><span class="big">${String(pts).replace('.', ',')}</span><small>punti ILS</small></div>`
-    + `<div><span class="big">${all.filter(pending).length}</span><small>finali da correre</small></div>`;
-  const F = {tutte: () => true, medaglie: e => e.s === 'med', 'in gara': e => e.s === 'live', finali: e => e.s === 'med' || e.s === 'fin' || e.s === 'dq' || pending(e), eliminati: e => e.s === 'out'};
-  if (!F[filt]) filt = 'tutte';
-  $('filt').innerHTML = Object.keys(F).map(k => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${k === filt}">${esc(k[0].toUpperCase() + k.slice(1))}</button>`).join('');
-  const cards = ev.divs.map(d => {
-    const es = d.e.map(e => ({...e, s: stateOf(e)})).filter(F[filt]);
-    if (!es.length) return '';
-    return `<article class="card"><h2>${esc(trDiv(d.d))}</h2>${es.map(e => {
-      const steps = e.steps.map((s, i) => {
-        const lab = trRd(s.r) + (/Final/.test(s.r) ? '' : ' ' + s.h);
-        const txt = s.done ? `${lab}: ${s.p ?? '–'}°${fmtT(s.t) && s.t !== s.p ? ' · ' + fmtT(s.t) : ''}${s.at ? ' (' + s.at + ')' : ''}` : `${lab}: da correre`;
-        return `<span class="${!s.done && i === e.steps.length - 1 ? 'now' : ''}">${esc(txt)}</span>`;
-      }).join('');
-      const tag = e.s === 'med' ? `<span class="med m${e.medal}">${e.medal}°</span>`
-        : e.s === 'fin' ? `<span class="tag">${esc(e.place)}°</span>`
-        : e.s === 'dq' ? `<span class="tag dq">${esc(e.mod)}</span>`
-        : e.s === 'out' ? `<span class="tag ${e.mod ? 'dq' : 'out'}">${esc(e.mod || 'eliminato')}</span>`
-        : `<span class="tag">${esc(pending(e) ? trRd(e.steps.at(-1).r) : 'in gara')}</span>`;
-      const p = e.pts ? `<span class="pts">${esc(String(e.pts).replace('.', ','))} pt</span>` : '';
-      return `<div class="ent"><div class="who"><b>${esc(e.name)}</b><div class="steps">${steps}</div></div>${p}${tag}</div>`;
-    }).join('')}</article>`;
-  }).join('');
-  list.innerHTML = cards || '<p class="empty">Nessun azzurro in questa vista.</p>';
+  $('t-prog').setAttribute('aria-selected', view === 'prog');
+  $('t-oggi').setAttribute('aria-selected', view === 'oggi');
+  $('t-rank').setAttribute('aria-selected', view === 'rank');
+  if (!DATA) { list.innerHTML = '<p class="empty">Carico i dati…</p>'; return; }
+  $('at').textContent = 'Dati Liveheats ' + DATA.updated;
+  view === 'ocean' ? renderOcean() : view === 'prog' ? renderProg() : view === 'oggi' ? renderToday() : view === 'rank' ? renderRank() : renderPool();
 }
-
+const setView = v => { view = v; filt = 'tutte'; try { localStorage.setItem('az-view2', v); } catch (e) {} render(); };
+$('t-ocean').addEventListener('click', () => setView('ocean'));
+$('t-pool').addEventListener('click', () => setView('pool'));
+$('t-prog').addEventListener('click', () => setView('prog'));
+$('t-oggi').addEventListener('click', () => setView('oggi'));
+$('t-rank').addEventListener('click', () => setView('rank'));
+$('filt').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; render(); });
 async function load() {
-  const b = $('reload'); b.classList.add('spin'); b.disabled = true;
+  const b = $('reload'); b.classList.add('spin');
   try {
     const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     DATA = await r.json();
-    $('hint').textContent = 'Controllato alle ' + new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) + '. Liveheats viene letto ogni 5 minuti circa, dalle 7 alle 20.';
-  } catch (e) {
-    $('hint').textContent = 'Non riesco a caricare i dati adesso: riprova tra poco.';
-  }
-  b.classList.remove('spin'); b.disabled = false;
-  render();
+    OCEAN = {at: DATA.updated, res: DATA.events.ocean.divs}; TODAY = {T: DATA.today || []}; PDIVS = DATA.events.pool.divs;
+  } catch (e) { $('at').textContent = 'Dati non disponibili, riprova tra poco'; }
+  b.classList.remove('spin'); render();
 }
-$('t-ocean').addEventListener('click', () => { view = 'ocean'; filt = 'tutte'; try { localStorage.setItem('az-view', view); } catch (e) {} render(); });
-$('t-pool').addEventListener('click', () => { view = 'pool'; filt = 'tutte'; try { localStorage.setItem('az-view', view); } catch (e) {} render(); });
-$('filt').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; render(); });
 $('reload').addEventListener('click', load);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(load, 120000);
 load();
 }
 </script>
