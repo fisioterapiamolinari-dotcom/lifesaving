@@ -173,7 +173,7 @@ function renderRank() {
   if (!F[filt]) filt = 'con SERC';
   $('filt').innerHTML = Object.keys(F).map(k => `<button class="chip" type="button" data-f="${esc(k)}" aria-pressed="${k === filt}">${esc(k[0].toUpperCase() + k.slice(1))}</button>`).join('');
   const ita = rows.findIndex(r => r.n === 'ITA');
-  sum.innerHTML = `Piscina + Oceano (${st.oceanDone}/21 finali) · Italia <b>${ita + 1}ª</b>` + (ita > 0 ? ` a ${fmt(rows[0].tot - rows[ita].tot)} dalla 1ª` : '') + (rows[ita + 1] ? `, +${fmt(rows[ita].tot - rows[ita + 1].tot)} sulla ${ita + 2}ª` : '');
+  sum.innerHTML = `Piscina + Oceano (${st.oceanDone}/21 finali${(st.live || []).length ? ' + ' + st.live.map(trDiv).join(', ') + ' in corso' : ''}) · Italia <b>${ita + 1}ª</b>` + (ita > 0 ? ` a ${fmt(rows[0].tot - rows[ita].tot)} dalla 1ª` : '') + (rows[ita + 1] ? `, +${fmt(rows[ita].tot - rows[ita + 1].tot)} sulla ${ita + 2}ª` : '');
   const top = rows.slice(0, 10);
   if (ita >= 10) top.push(rows[ita]);
   list.innerHTML = `<article class="card" style="grid-column:1/-1"><table class="rk"><thead><tr><th>#</th><th>Nazione</th><th>Tot</th><th>Pisc.</th><th>Oc.</th><th>Med.</th></tr></thead><tbody>${top.map(r => {

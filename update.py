@@ -15,7 +15,7 @@ PTS = [20, 18, 16, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2, 1]
 TZ = zoneinfo.ZoneInfo("Africa/Johannesburg")
 QUERY = """query($id: ID!) { event(id: $id) { name eventDivisions { division { name }
   ranking { place total modifier competitor { teamName athlete { name } } }
-  heats { round roundPosition position endTime
+  heats { round roundPosition position startTime endTime
     competitors { teamName athlete { name } }
     result { place total competitor { teamName athlete { name } } } } } } }"""
 HEADERS = {
@@ -70,15 +70,27 @@ def finals_done(d):
     return a, b, bool(a and a["endTime"] and (not b or b["endTime"]))
 
 
+def live_final(d):
+    """Finale unica in corso (es. beach flags): i piazzamenti già assegnati sono definitivi."""
+    a, b, done = finals_done(d)
+    if done or not a or b or not a.get("startTime"):
+        return None
+    return a if any(r["place"] for r in (a["result"] or [])) else None
+
+
 def points_of(d):
-    """Punti ILS per nazione di una gara con le finali concluse: {nazione: punti}, {nazione: [ori, argenti, bronzi]}."""
+    """Punti ILS per nazione: {nazione: punti}, {nazione: [ori, argenti, bronzi]}, finale conclusa?"""
     a, b, done = finals_done(d)
     pts, med = {}, {}
-    if not done:
+    live = live_final(d)
+    if not done and not live:
         return pts, med, False
     in_a = {key(c) for c in (a["competitors"] or [])}
     in_b = {key(c) for c in ((b or {}).get("competitors") or [])}
-    fin = [x for x in d["ranking"] if key(x["competitor"]) in in_a | in_b]
+    if done:
+        fin = [x for x in d["ranking"] if key(x["competitor"]) in in_a | in_b]
+    else:
+        fin = [{"competitor": r["competitor"], "place": r["place"], "modifier": None} for r in live["result"] if r["place"]]
     for x in fin:
         n, mod, place = nat(x["competitor"]), x["modifier"], x["place"]
         is_a = key(x["competitor"]) in in_a
@@ -93,7 +105,7 @@ def points_of(d):
                 med.setdefault(n, [0, 0, 0])[place - 1] += 1
         if p:
             pts[n] = pts.get(n, 0) + p
-    return pts, med, True
+    return pts, med, done
 
 
 def italians(d, nation=NATION):
@@ -101,6 +113,7 @@ def italians(d, nation=NATION):
     keys = list(dict.fromkeys(key(c) for h in hs for c in (h["competitors"] or []) if nat(c) == nation))
     if not keys:
         return None
+    live = live_final(d)
     out = []
     for k in keys:
         steps, last_rp = [], -1
@@ -108,8 +121,9 @@ def italians(d, nation=NATION):
             if not any(key(c) == k for c in (h["competitors"] or [])):
                 continue
             r = next((r for r in (h["result"] or []) if key(r["competitor"]) == k), None)
+            fixed = bool(live is h and r and r["place"])
             steps.append({"r": h["round"], "h": (h["position"] or 0) + 1, "n": len(h["competitors"] or []),
-                          "done": bool(h["endTime"]), "p": r["place"] if (h["endTime"] and r) else None,
+                          "done": bool(h["endTime"]) or fixed, "p": r["place"] if ((h["endTime"] or fixed) and r) else None,
                           "t": r["total"] if (h["endTime"] and r) else None, "at": hhmm(h["endTime"])})
             last_rp = h["roundPosition"] or 0
         last = steps[-1]
@@ -117,7 +131,7 @@ def italians(d, nation=NATION):
         later = [h for h in hs if (h["roundPosition"] or 0) > last_rp and (h["competitors"] or [])]
         status, fp, mod, medal = "in gara", None, None, None
         if last["done"] and "Final" in last["r"]:
-            status, fp, mod = "finale", (rk or {}).get("place"), (rk or {}).get("modifier")
+            status, fp, mod = "finale", (rk or {}).get("place") or last["p"], (rk or {}).get("modifier")
             if last["r"] in ("Final", "Final Eliminator") and fp and fp <= 3 and not mod:
                 medal = fp
         elif last["done"] and later:
@@ -156,7 +170,7 @@ def today_of(ev, today):
 def main():
     now = datetime.datetime.now(TZ)
     data = {"updated": now.strftime("%d/%m/%Y %H:%M"), "events": {}, "today": [],
-            "standings": {"pool": {}, "poolSerc": {}, "ocean": {}, "medals": {}, "oceanDone": 0}, "rivals": {}}
+            "standings": {"pool": {}, "poolSerc": {}, "ocean": {}, "medals": {}, "oceanDone": 0, "live": []}, "rivals": {}}
     st = data["standings"]
     for k, eid, label in EVENTS:
         ev = gql(eid)
@@ -174,6 +188,8 @@ def main():
                     tot[i] += m[i]
             if k == "ocean" and done:
                 st["oceanDone"] += 1
+            if k == "ocean" and not done and pts:
+                st["live"].append(d["division"]["name"].replace("Open - ", ""))
         if k == "ocean":
             data["today"] = today_of(ev, now.date())
             for r in RIVALS:
